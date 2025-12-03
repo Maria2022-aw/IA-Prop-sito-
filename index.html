@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>IA Propósito 🌿</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+    }
+    input[type="radio"] { display: none; }
+    .tabs { display: flex; gap: 15px; margin-bottom: 20px; }
+    .tabs label {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .tabs label:hover { background: rgba(255,255,255,0.4); }
+
+    .content {
+      display: none;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      width: 80%;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    #tab1:checked ~ .contents #espiritual { display: block; }
+    #tab2:checked ~ .contents #musical { display: block; }
+    #tab3:checked ~ .contents #profissional { display: block; }
+    #tab4:checked ~ .contents #bemestar { display: block; }
+
+    .feedback {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 80%;
+      height: 80px;
+      border-radius: 10px;
+      border: none;
+      padding: 10px;
+      resize: none;
+      outline: none;
+    }
+
+    button {
+      background: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Radios invisíveis -->
+  <input type="radio" name="tab" id="tab1" checked>
+  <input type="radio" name="tab" id="tab2">
+  <input type="radio" name="tab" id="tab3">
+  <input type="radio" name="tab" id="tab4">
+
+  <!-- Botões -->
+  <div class="tabs">
+    <label for="tab1">📖 Espiritual</label>
+    <label for="tab2">🎹 Musical</label>
+    <label for="tab3">💼 Profissional</label>
+    <label for="tab4">💧 Bem-estar</label>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="contents">
+    <div id="espiritual" class="content">
+      <h2>Espiritual</h2>
+      <p>Reflexões e mensagens inspiradoras.</p>
+      <div class="feedback">
+        <textarea placeholder="Deixe seu feedback..."></textarea>
+        <button onclick="salvarFeedback('Espiritual')">Enviar Feedback</button>
+      </div>
+    </div>
+
+    <div id="musical" class="content">
+      <h2>Musical</h2>
+      <p>Músicas, playlists e sons relaxantes.</p>
+      <div class="feedback">
+        <textarea placeholder="Deixe seu feedback..."></textarea>
+        <button onclick="salvarFeedback('Musical')">Enviar Feedback</button>
+      </div>
+    </div>
+
+    <div id="profissional" class="content">
+      <h2>Profissional</h2>
+      <p>Dicas de carreira e desenvolvimento pessoal.</p>
+      <div class="feedback">
+        <textarea placeholder="Deixe seu feedback..."></textarea>
+        <button onclick="salvarFeedback('Profissional')">Enviar Feedback</button>
+      </div>
+    </div>
+
+    <div id="bemestar" class="content">
+      <h2>Bem-estar</h2>
+      <p>Cuidados com saúde mental e equilíbrio diário.</p>
+      <div class="feedback">
+        <textarea placeholder="Deixe seu feedback..."></textarea>
+        <button onclick="salvarFeedback('Bem-estar')">Enviar Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function salvarFeedback(categoria) {
+      const textarea = document.querySelector(`#${categoria.toLowerCase()} textarea`);
+      const content = textarea.value.trim();
+      if (content === "") {
+        alert("Por favor, escreva algo antes de enviar!");
+        return;
+      }
+
+      const feedback = prompt("Essa resposta foi útil? (sim/não):");
+
+      try {
+        const response = await fetch("http://localhost:5000/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ InputUsuario: content, Feedback: feedback })
+        });
+
+        if (response.ok) {
+          alert("✅ Feedback enviado e salvo no servidor!");
+          textarea.value = "";
+        } else {
+          alert("❌ Erro ao enviar feedback.");
+        }
+      } catch (error) {
+        alert("⚠️ Servidor indisponível. Verifique se o backend está rodando.");
+      }
+    }
+  </script>
+
+</body>
+</html>
